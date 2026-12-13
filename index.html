@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta http-equiv='cache-control' content='no-cache'> 
+<meta http-equiv='expires' content='0'> 
+<meta http-equiv='pragma' content='no-cache'>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticketshop Prototype</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <a class="logo" href="index.html" aria-label="ÖBB Ticketshop">ÖBB</a>
+  <nav aria-label="Hauptnavigation">
+    <button type="button" class="account" id="login-btn">
+      <span class="avatar" aria-hidden="true">👤</span>
+      <span><strong data-i18n="account">Mein Konto</strong><small data-i18n="logged_out">Nicht angemeldet</small></span>
+    </button>
+    <a href="products.html" data-i18n="nav_products">Alle Produkte</a>
+    <a href="cart.html" data-i18n="nav_cart">Warenkorb</a>
+    <a href="tickets.html" data-i18n="nav_tickets">Meine Tickets</a>
+    <div class="lang" role="group" aria-label="Sprache">
+      <button type="button" data-lang="de" aria-pressed="true">DE</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <img src="background_d5968060.svg" alt="" class="hero-img">
+  <h1 class="sr-only" data-i18n="headline">Wohin soll es gehen?</h1>
+</section>
+
+<main>
+  <form class="card search-form" id="search-form" novalidate>
+    <div class="type-row">
+      <div class="select-wrap">
+        <label for="tt" class="sr-only" data-i18n="tt_label">Tickettyp</label>
+        <select id="tt">
+          <option value="single" data-i18n="tt_single">Einzel- und Tagestickets</option>
+          <option value="season" data-i18n="tt_season">Zeitkarten</option>
+        </select>
+      </div>
+      <label class="check">
+        <input type="checkbox" id="res">
+        <span><strong data-i18n="res">Nur Sitzplatzreservierung</strong><small data-i18n="res_hint">Ich habe schon ein Ticket</small></span>
+      </label>
+    </div>
+
+    <div class="route-row">
+      <div class="field">
+        <label for="from" class="sr-only" data-i18n="from">Von</label>
+        <input id="from" list="stations" autocomplete="off" data-i18n-ph="from" placeholder="Von">
+      </div>
+      <button type="button" class="swap" id="swap-btn" data-i18n-aria="swap" aria-label="Von und Nach tauschen">⇄</button>
+      <div class="field">
+        <label for="to" class="sr-only" data-i18n="to">Nach</label>
+        <input id="to" list="stations" autocomplete="off" data-i18n-ph="to" placeholder="Nach">
+      </div>
+      <button type="submit" class="primary" data-i18n="search">Suchen</button>
+    </div>
+
+    <datalist id="stations">
+      <option value="Wien Hbf"><option value="Graz Hbf"><option value="Salzburg Hbf">
+      <option value="Innsbruck Hbf"><option value="Linz/Donau Hbf"><option value="Klagenfurt Hbf">
+    </datalist>
+
+    <div class="details-row">
+      <div class="field"><label for="date" data-i18n="date">Datum</label><input id="date" type="date"></div>
+      <div class="field"><label for="time" data-i18n="time">Uhrzeit</label>
+        <div class="inline"><input id="time" type="time"><button type="button" class="soft" id="now-btn" data-i18n="now">Jetzt</button></div></div>
+      <div class="field"><label for="pax" data-i18n="pax">Reisende</label>
+        <select id="pax"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+      <div class="field">
+        <label for="disc-btn" data-i18n="disc">Ermäßigung</label>
+        <button type="button" class="soft" id="disc-btn" style="width:100%; text-align:left; justify-content:space-between; display:flex;">
+          <span data-i18n="d_choose">Auswählen</span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <small id="disc-summary" style="display: block; margin-top: 4px; color: #666;" data-i18n="disc_none">Keine</small>
+      </div>
+    </div>
+    <p id="result" role="status" aria-live="polite"></p>
+  </form>
+
+  <section class="panel" id="recs-panel" hidden>
+    <div class="head"><h2 data-i18n="rec_title">Empfehlungen für dich</h2></div>
+    <div id="recs" class="chips"></div>
+    <p class="hint" data-i18n="rec_hint" style="margin-top:10px">Basierend auf den häufigsten Verbindungen (Beispieldaten).</p>
+  </section>
+
+  <section class="panel">
+    <div class="head"><h2 data-i18n="recent">Zuletzt gesucht</h2>
+      <button type="button" class="soft" id="clear-recent" data-i18n="clear">Alle löschen</button></div>
+    <div id="recent" class="chips"></div>
+  </section>
+
+  <div class="two-col">
+    <section class="panel">
+      <div class="head"><h2 data-i18n="popular">Beliebte Produkte</h2>
+        <button type="button" class="soft" data-cta="all_products" data-href="products.html" data-i18n="all">Alle Produkte ›</button></div>
+      <ul class="products">
+        <li><button type="button" data-cta="vorteilscard" data-href="products.html"><span class="ico" aria-hidden="true">▬</span>
+          <span><strong data-i18n="p1">Vorteilscard kaufen</strong><small data-i18n="p1d">Vorteilscard Classic, Jugend & Senior: ÖBB-Standardtickets um 50 % ermäßigt</small></span></button></li>
+        <li><button type="button" data-cta="erlebnis" data-href="products.html"><span class="ico" aria-hidden="true">✦</span>
+          <span><strong data-i18n="p2">ÖBB Erlebnistickets</strong><small data-i18n="p2d">Bahn und Freizeitangebot kombinieren und dabei sparen</small></span><span class="ext" aria-hidden="true">↗</span></button></li>
+        <li><button type="button" data-cta="einfach_raus" data-href="products.html"><span class="ico" aria-hidden="true">⇥</span>
+          <span><strong>Einfach-Raus-Ticket</strong><small data-i18n="p3d">Nahverkehrs-Ticket für 2–5 Personen</small></span></button></li>
+        <li><button type="button" data-cta="freizeit" data-href="products.html"><span class="ico" aria-hidden="true">⇥</span>
+          <span><strong data-i18n="p4">Freizeit-Tickets</strong><small data-i18n="p4d">Regionale Tagestickets für den Nahverkehr</small></span></button></li>
+      </ul>
+    </section>
+
+    <div class="stack">
+      <section class="panel">
+        <div class="head"><h2 data-i18n="trips">Gemerkte Reisen</h2>
+          <button type="button" class="soft" id="saved-login" data-i18n="login">Anmelden</button></div>
+        <ol class="steps"><li data-i18n="s1">Gewünschte Verbindung suchen</li><li data-i18n="s2">Reisedetails öffnen</li><li data-i18n="s3">Auf das Herzsymbol bei „Merken“ klicken</li></ol>
+        <p class="hint" data-i18n="saved_hint">Melde dich an, um Verbindungen zu speichern und auf allen Geräten wiederzufinden.</p>
+      </section>
+      <section class="panel">
+        <div class="head"><h2 data-i18n="routes">Gemerkte Strecken</h2></div>
+        <p class="hint" data-i18n="routes_empty">Noch keine Strecken gemerkt.</p>
+      </section>
+    </div>
+  </div>
+
+  <button type="button" class="link" id="reset-consent" data-i18n="cookie_settings">Cookie-Einstellungen ändern</button>
+</main>
+
+<div id="banner" class="cookie-banner" role="dialog" aria-label="Cookie-Einwilligung" aria-describedby="consent_text">
+  <p id="consent_text" data-i18n="consent_text"></p>
+  <div class="cookie-actions">
+    <button type="button" id="decline" data-i18n="decline">Ablehnen</button>
+    <button type="button" id="accept" data-i18n="accept">Zustimmen</button>
+  </div>
+</div>
+
+<script src="common.js"></script>
+<script src="index.js"></script>
+<script src="recommend.js"></script>
+</body>
+</html>
